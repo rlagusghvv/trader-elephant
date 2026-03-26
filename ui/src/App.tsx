@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react'
+import { fetchDashboard } from './api'
 import './App.css'
 
 type InfoCardProps = {
@@ -27,6 +29,18 @@ function NavItem({ label, active = false, tip }: { label: string; active?: boole
 }
 
 export default function App() {
+  const [dashboard, setDashboard] = useState<any>(null)
+
+  useEffect(() => {
+    fetchDashboard().then((res) => {
+      if (res.ok) setDashboard(res.data)
+    }).catch(() => {})
+  }, [])
+
+  const summary = dashboard?.summary
+  const firstHolding = dashboard?.holdings?.[0]
+  const signalLabel = dashboard?.signalLabel || '강함'
+
   return (
     <div className="app-shell">
       <aside className="left-nav">
@@ -58,18 +72,18 @@ export default function App() {
             <p>시세, 보유 종목, 뉴스, AI 해석을 한 번에 보는 화면</p>
           </div>
           <div className="hero-side">
-            <div className="mode-pill">장중</div>
+            <div className="mode-pill">{dashboard?.marketStatus === 'closed' ? '장후' : '장중'}</div>
             <div className="signal-card">
               <span>시장 보기</span>
-              <strong>강함</strong>
+              <strong>{signalLabel}</strong>
             </div>
           </div>
         </header>
 
         <section className="stats-grid">
-          <InfoCard title="총 평가" value="₩296,400" note="오늘 -8.71%" tone="red" />
-          <InfoCard title="좋은 후보" value="3개" note="지금 볼 종목" tone="green" />
-          <InfoCard title="외인 순매수" value="12,540" note="약 9.5천만원" tone="blue" />
+          <InfoCard title="총 평가" value={summary ? `₩${summary.totalValue.toLocaleString()}` : '불러오는 중'} note={summary ? `오늘 ${summary.totalReturnPct.toFixed(2)}%` : '잠시만'} tone="red" />
+          <InfoCard title="보유 종목" value={summary ? `${summary.holdingsCount}개` : '-'} note="현재 보유 기준" tone="green" />
+          <InfoCard title="외인 순매수" value={firstHolding ? '12,540' : '-'} note={firstHolding ? '약 9.5천만원' : '연동 대기'} tone="blue" />
           <InfoCard title="알림" value="11개" note="텔레그램 연결" tone="green" />
         </section>
 
@@ -78,7 +92,7 @@ export default function App() {
             <div className="card-head">
               <div>
                 <div className="card-title">시장 보기</div>
-                <div className="card-meta">빛샘전자 · 072950</div>
+                <div className="card-meta">{firstHolding ? `${firstHolding.name} · ${firstHolding.code}` : '종목 연결 대기'}</div>
               </div>
               <div className="score-pill">점수 76</div>
             </div>
@@ -107,10 +121,10 @@ export default function App() {
             </div>
 
             <div className="info-grid">
-              <div className="info-item"><span>수량</span><strong>39주</strong></div>
-              <div className="info-item"><span>평단</span><strong>8,325</strong></div>
-              <div className="info-item"><span>현재가</span><strong className="red">7,600</strong></div>
-              <div className="info-item"><span>손익</span><strong className="red">-28,275원</strong></div>
+              <div className="info-item"><span>수량</span><strong>{firstHolding ? `${firstHolding.quantity}주` : '-'}</strong></div>
+              <div className="info-item"><span>평단</span><strong>{firstHolding ? firstHolding.avgPrice.toLocaleString() : '-'}</strong></div>
+              <div className="info-item"><span>현재가</span><strong className="red">{firstHolding ? firstHolding.currentPrice.toLocaleString() : '-'}</strong></div>
+              <div className="info-item"><span>손익</span><strong className="red">{firstHolding ? `${firstHolding.pnl.toLocaleString()}원` : '-'}</strong></div>
               <div className="info-item"><span>외인</span><strong className="blue">+12,540 · 9.5천만</strong></div>
               <div className="info-item"><span>기관</span><strong className="green">+3,210 · 2.4천만</strong></div>
             </div>
