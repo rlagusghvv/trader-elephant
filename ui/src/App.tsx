@@ -17,6 +17,15 @@ function InfoCard({ title, value, note, tone = 'blue' }: InfoCardProps) {
   )
 }
 
+function NavItem({ label, active = false, tip }: { label: string; active?: boolean; tip: string }) {
+  return (
+    <button className={`nav-item ${active ? 'active' : ''}`}>
+      <span>{label}</span>
+      <span className="tooltip">{tip}</span>
+    </button>
+  )
+}
+
 export default function App() {
   return (
     <div className="app-shell">
@@ -31,18 +40,13 @@ export default function App() {
 
         <div className="nav-group">
           <div className="nav-caption">메뉴</div>
-          <button className="nav-item active">대시보드</button>
-          <button className="nav-item">보유 종목</button>
-          <button className="nav-item">관심 종목</button>
-          <button className="nav-item">새 종목</button>
-          <button className="nav-item">급등락</button>
-          <button className="nav-item">주문</button>
-          <button className="nav-item">알림</button>
-        </div>
-
-        <div className="focus-card">
-          <div className="focus-title">기본 설정</div>
-          <div className="focus-text">외인, 기관, 거래량을 먼저 보고 과열 추격은 줄임.</div>
+          <NavItem label="대시보드" active tip="전체 흐름을 한 번에 봄" />
+          <NavItem label="보유 종목" tip="내 종목과 손익을 봄" />
+          <NavItem label="관심 종목" tip="관심 종목만 모아 봄" />
+          <NavItem label="새 종목" tip="새로 볼 후보를 찾음" />
+          <NavItem label="급등락" tip="급등·급락 이유를 봄" />
+          <NavItem label="주문" tip="매수·매도 주문을 넣음" />
+          <NavItem label="알림" tip="중요 신호를 모아 봄" />
         </div>
       </aside>
 

@@ -42,6 +42,7 @@ body { color: #15233a; }
 .nav-caption { margin: 0 8px 6px; font-size: 11px; letter-spacing: .14em; color: #93a0b7; }
 .nav-group { display: flex; flex-direction: column; gap: 8px; }
 .nav-item {
+  position: relative;
   border: none; background: transparent; border-radius: 14px; min-height: 46px;
   padding: 0 14px; text-align: left; font-size: 14px; font-weight: 600; color: #51627f; cursor: pointer;
 }
@@ -214,4 +215,27 @@ body { color: #15233a; }
 @media (max-width: 1500px) {
   .app-shell { grid-template-columns: 220px minmax(0, 1fr) 272px; }
   .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.tooltip {
+  position: absolute;
+  left: calc(100% + 10px);
+  top: 50%;
+  transform: translateY(-50%) translateX(-4px);
+  opacity: 0;
+  pointer-events: none;
+  white-space: nowrap;
+  background: #1f2b43;
+  color: white;
+  font-size: 12px;
+  line-height: 1;
+  padding: 10px 12px;
+  border-radius: 12px;
+  box-shadow: 0 12px 24px rgba(0,0,0,.18);
+  transition: opacity .16s ease, transform .16s ease;
+  z-index: 30;
+}
+.nav-item:hover .tooltip {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
 }
