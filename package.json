@@ -1,0 +1,11 @@
+{
+  "name": "trader-elephant",
+  "version": "0.1.0",
+  "private": true,
+  "description": "투자코끼리 - 현호 전용 AI HTS",
+  "scripts": {
+    "dev": "echo 'scaffold pending'",
+    "build": "echo 'build pending'",
+    "lint": "echo 'lint pending'"
+  }
+}
