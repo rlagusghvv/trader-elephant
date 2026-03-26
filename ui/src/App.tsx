@@ -1,18 +1,18 @@
 import './App.css'
 
-type StatCardProps = {
-  label: string
+type InfoCardProps = {
+  title: string
   value: string
-  hint: string
+  note: string
   tone?: 'green' | 'red' | 'blue'
 }
 
-function StatCard({ label, value, hint, tone = 'blue' }: StatCardProps) {
+function InfoCard({ title, value, note, tone = 'blue' }: InfoCardProps) {
   return (
-    <div className="stat-card">
-      <div className="stat-label">{label}</div>
-      <div className={`stat-value ${tone}`}>{value}</div>
-      <div className="stat-hint">{hint}</div>
+    <div className="info-card">
+      <div className="info-title">{title}</div>
+      <div className={`info-value ${tone}`}>{value}</div>
+      <div className="info-note">{note}</div>
     </div>
   )
 }
@@ -25,90 +25,90 @@ export default function App() {
           <div className="brand-icon">🐘</div>
           <div>
             <div className="brand-title">투자코끼리</div>
-            <div className="brand-sub">AI Trading Workspace</div>
+            <div className="brand-sub">내 투자 화면</div>
           </div>
         </div>
 
         <div className="nav-group">
-          <div className="nav-caption">MENU</div>
-          <button className="nav-item active">Dashboard</button>
-          <button className="nav-item">Portfolio</button>
-          <button className="nav-item">Watchlist</button>
-          <button className="nav-item">Discovery</button>
-          <button className="nav-item">Movers AI</button>
-          <button className="nav-item">Orders</button>
-          <button className="nav-item">Alerts</button>
+          <div className="nav-caption">메뉴</div>
+          <button className="nav-item active">대시보드</button>
+          <button className="nav-item">보유 종목</button>
+          <button className="nav-item">관심 종목</button>
+          <button className="nav-item">새 종목</button>
+          <button className="nav-item">급등락</button>
+          <button className="nav-item">주문</button>
+          <button className="nav-item">알림</button>
         </div>
 
         <div className="focus-card">
-          <div className="focus-title">현호 추천</div>
-          <div className="focus-text">외인·기관 동시순매수, 거래량, 유동성 중심.</div>
+          <div className="focus-title">기본 설정</div>
+          <div className="focus-text">외인, 기관, 거래량을 먼저 보고 과열 추격은 줄임.</div>
         </div>
       </aside>
 
       <main className="content-area">
         <header className="hero-card">
           <div className="hero-copy">
-            <div className="hero-kicker">WELCOME BACK</div>
-            <h1>현호 전용 AI HTS</h1>
-            <p>실시간 시세, 포지션, 뉴스, AI 해석을 한 화면에 정리한 투자 워크스페이스</p>
+            <div className="hero-kicker">오늘 시장</div>
+            <h1>현호 전용 투자 화면</h1>
+            <p>시세, 보유 종목, 뉴스, AI 해석을 한 번에 보는 화면</p>
           </div>
           <div className="hero-side">
-            <div className="mode-pill">장중 모드</div>
+            <div className="mode-pill">장중</div>
             <div className="signal-card">
-              <span>AI Signal</span>
-              <strong>Aggressive</strong>
+              <span>시장 보기</span>
+              <strong>강함</strong>
             </div>
           </div>
         </header>
 
         <section className="stats-grid">
-          <StatCard label="Portfolio" value="₩296,400" hint="-8.71% today" tone="red" />
-          <StatCard label="A-Grade" value="03" hint="active ideas" tone="green" />
-          <StatCard label="Foreign" value="12,540" hint="≈ ₩95M" tone="blue" />
-          <StatCard label="Alerts" value="11" hint="Telegram on" tone="green" />
+          <InfoCard title="총 평가" value="₩296,400" note="오늘 -8.71%" tone="red" />
+          <InfoCard title="좋은 후보" value="3개" note="지금 볼 종목" tone="green" />
+          <InfoCard title="외인 순매수" value="12,540" note="약 9.5천만원" tone="blue" />
+          <InfoCard title="알림" value="11개" note="텔레그램 연결" tone="green" />
         </section>
 
         <section className="main-grid">
           <div className="card chart-card">
             <div className="card-head">
               <div>
-                <div className="card-title">Market Overview</div>
+                <div className="card-title">시장 보기</div>
                 <div className="card-meta">빛샘전자 · 072950</div>
               </div>
-              <div className="score-pill">76점</div>
+              <div className="score-pill">점수 76</div>
             </div>
 
             <div className="chart-box">
               <div className="chart-top-row">
-                <span>Box 8,420</span>
-                <span>MA20 8,110</span>
-                <span>MA60 7,780</span>
+                <span>박스 8,420</span>
+                <span>20일선 8,110</span>
+                <span>60일선 7,780</span>
                 <span>VWAP</span>
               </div>
               <div className="chart-visual" />
               <div className="chart-bottom-row">
-                <span>KOSPI +1.59%</span>
-                <span>KOSDAQ +3.40%</span>
-                <span>USDKRW +0.47%</span>
-                <span>Program +12.3B</span>
+                <span>코스피 +1.59%</span>
+                <span>코스닥 +3.40%</span>
+                <span>환율 +0.47%</span>
+                <span>프로그램 +12.3B</span>
               </div>
             </div>
           </div>
 
           <div className="card position-card">
             <div className="card-head compact">
-              <div className="card-title">Position</div>
-              <div className="sub-pill">Realtime</div>
+              <div className="card-title">보유 종목</div>
+              <div className="sub-pill">실시간</div>
             </div>
 
             <div className="info-grid">
-              <div className="info-item"><span>보유수량</span><strong>39주</strong></div>
+              <div className="info-item"><span>수량</span><strong>39주</strong></div>
               <div className="info-item"><span>평단</span><strong>8,325</strong></div>
               <div className="info-item"><span>현재가</span><strong className="red">7,600</strong></div>
               <div className="info-item"><span>손익</span><strong className="red">-28,275원</strong></div>
-              <div className="info-item"><span>외인</span><strong className="blue">+12,540 · ₩95M</strong></div>
-              <div className="info-item"><span>기관</span><strong className="green">+3,210 · ₩24M</strong></div>
+              <div className="info-item"><span>외인</span><strong className="blue">+12,540 · 9.5천만</strong></div>
+              <div className="info-item"><span>기관</span><strong className="green">+3,210 · 2.4천만</strong></div>
             </div>
 
             <div className="button-row">
@@ -120,8 +120,8 @@ export default function App() {
 
           <div className="card briefing-card">
             <div className="card-head compact">
-              <div className="card-title">Movers AI</div>
-              <div className="sub-pill mint">News + Flow</div>
+              <div className="card-title">AI 요약</div>
+              <div className="sub-pill mint">뉴스+수급</div>
             </div>
 
             <div className="brief-item">
@@ -129,7 +129,7 @@ export default function App() {
                 <strong>OCI홀딩스</strong>
                 <span className="tag green">+2.44%</span>
               </div>
-              <p>뉴스 2건 · 외인/기관 유입 · 거래량 1.9배</p>
+              <p>뉴스 2건, 외인·기관 유입, 거래량 증가</p>
               <div className="brief-action">돌파 안착 확인</div>
             </div>
 
@@ -138,8 +138,8 @@ export default function App() {
                 <strong>빛샘전자</strong>
                 <span className="tag red">-8.71%</span>
               </div>
-              <p>급락 구간 · 뉴스 단서 약함 · 수급 약화</p>
-              <div className="brief-action">손절선 재확인</div>
+              <p>급락 구간, 뉴스 약함, 수급 약화</p>
+              <div className="brief-action">손절선 다시 보기</div>
             </div>
           </div>
         </section>
@@ -150,24 +150,24 @@ export default function App() {
           <div className="profile-icon">H</div>
           <div>
             <div className="profile-name">현호</div>
-            <div className="profile-sub">Owner · PM · Trader</div>
+            <div className="profile-sub">오너 · PM · 트레이더</div>
           </div>
         </div>
 
         <div className="side-card">
-          <div className="side-title">AI Alerts</div>
+          <div className="side-title">알림</div>
           <div className="side-list">
             <div className="side-row"><span className="dot green" />우리기술 78점</div>
-            <div className="side-row"><span className="dot red" />빛샘전자 92 → 76</div>
-            <div className="side-row"><span className="dot blue" />OCI홀딩스 반등 후보</div>
+            <div className="side-row"><span className="dot red" />빛샘전자 92→76</div>
+            <div className="side-row"><span className="dot blue" />OCI홀딩스 반등</div>
           </div>
         </div>
 
         <div className="side-card">
-          <div className="side-title">News</div>
+          <div className="side-title">뉴스</div>
           <div className="news-list">
-            <div className="news-item"><span className="chip">원전</span><span>미국 원전 투자 협의 확대</span></div>
-            <div className="news-item"><span className="chip">반도체</span><span>공급망 리포트 발간</span></div>
+            <div className="news-item"><span className="chip">원전</span><span>미국 원전 투자 확대</span></div>
+            <div className="news-item"><span className="chip">반도체</span><span>공급망 리포트 발표</span></div>
             <div className="news-item"><span className="chip">태양광</span><span>비중국 프리미엄 기사</span></div>
           </div>
         </div>
