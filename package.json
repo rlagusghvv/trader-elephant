@@ -3,9 +3,17 @@
   "version": "0.1.0",
   "private": true,
   "description": "투자코끼리 - 현호 전용 AI HTS",
+  "main": "electron-main.cjs",
   "scripts": {
-    "dev": "echo 'scaffold pending'",
-    "build": "echo 'build pending'",
-    "lint": "echo 'lint pending'"
+    "dev:web": "npm --prefix ui run dev -- --host 127.0.0.1",
+    "dev:electron": "wait-on http://127.0.0.1:5173 && electron .",
+    "dev": "concurrently -k \"npm run dev:web\" \"npm run dev:electron\"",
+    "build": "npm --prefix ui run build",
+    "lint": "npm --prefix ui run lint"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "electron": "^37.4.0",
+    "wait-on": "^8.0.4"
   }
 }
