@@ -85,12 +85,12 @@ export default function App() {
   }
 
   const handleModifySubmit = async () => {
-    const res = await submitModifyOrder({ orderNo: String(orderForm.orderNo || ''), quantity: Number(orderForm.quantity), price: Number(orderForm.price) })
+    const res = await submitModifyOrder({ orderNo: String(orderForm.orderNo || ''), symbol: selectedSymbol || orderPreview?.symbol || '', quantity: Number(orderForm.quantity), price: Number(orderForm.price) })
     setOrderResult(res)
   }
 
   const handleCancelSubmit = async () => {
-    const res = await submitCancelOrder({ orderNo: String(orderForm.orderNo || '') })
+    const res = await submitCancelOrder({ orderNo: String(orderForm.orderNo || ''), symbol: selectedSymbol || orderPreview?.symbol || '' })
     setOrderResult(res)
   }
 

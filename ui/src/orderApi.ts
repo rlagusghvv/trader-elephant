@@ -41,12 +41,12 @@ export async function previewCancelOrder(input: { orderNo: string }) {
   return await res.json()
 }
 
-export async function submitModifyOrder(input: { orderNo: string; quantity: number; price: number }) {
+export async function submitModifyOrder(input: { orderNo: string; symbol: string; quantity: number; price: number }) {
   const res = await fetch(`${BASE}/api/order-modify-submit`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) })
   return await res.json()
 }
 
-export async function submitCancelOrder(input: { orderNo: string }) {
+export async function submitCancelOrder(input: { orderNo: string; symbol: string }) {
   const res = await fetch(`${BASE}/api/order-cancel-submit`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) })
   return await res.json()
 }
