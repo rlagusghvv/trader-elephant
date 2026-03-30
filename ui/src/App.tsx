@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { fetchDashboard } from './api'
+import { createOrderPreview, fetchOrderPreview, previewCancelOrder, previewModifyOrder, submitCancelOrder, submitModifyOrder, submitOrder } from './orderApi'
+import ChartPanel from './ChartPanel'
 import './App.css'
 
 type InfoCardProps = {
@@ -30,16 +32,67 @@ function NavItem({ label, active = false, tip }: { label: string; active?: boole
 
 export default function App() {
   const [dashboard, setDashboard] = useState<any>(null)
+  const [selectedSymbol, setSelectedSymbol] = useState('')
+  const [orderPreview, setOrderPreview] = useState<any>(null)
+  const [orderResult, setOrderResult] = useState<any>(null)
+  const [orderForm, setOrderForm] = useState<any>({ side: 'BUY', quantity: 1, price: 0, orderNo: '' })
 
   useEffect(() => {
     fetchDashboard().then((res) => {
       if (res.ok) setDashboard(res.data)
     }).catch(() => {})
+    fetchOrderPreview().then((res) => {
+      if (res.ok) {
+        setOrderPreview(res.data)
+        setSelectedSymbol(res.data?.symbol || '')
+        setOrderForm((prev:any) => ({ ...prev, price: res.data?.currentPrice || 0 }))
+      }
+    }).catch(() => {})
   }, [])
 
   const summary = dashboard?.summary
-  const firstHolding = dashboard?.holdings?.[0]
+  const holdings = dashboard?.holdings || []
+  const firstHolding = holdings.find((h:any) => h.code === selectedSymbol) || holdings[0]
   const signalLabel = dashboard?.signalLabel || '강함'
+  const market = dashboard?.market
+  const investor = dashboard?.investor
+  const aiSummary = dashboard?.aiSummary
+  const news = dashboard?.news || []
+  const disclosures = dashboard?.disclosures || []
+  const watchlist = dashboard?.watchlist || []
+  const discovery = dashboard?.discovery || []
+
+  const handlePreview = async () => {
+    if (!orderPreview?.symbol || !orderForm.price || !orderForm.quantity) return
+    const res = await createOrderPreview({ side: orderForm.side, symbol: orderPreview.symbol, quantity: Number(orderForm.quantity), price: Number(orderForm.price) })
+    setOrderResult(res)
+  }
+
+  const handleSubmit = async () => {
+    if (!orderPreview?.symbol || !orderForm.price || !orderForm.quantity) return
+    const res = await submitOrder({ side: orderForm.side, symbol: orderPreview.symbol, quantity: Number(orderForm.quantity), price: Number(orderForm.price) })
+    setOrderResult(res)
+  }
+
+  const handleModifyPreview = async () => {
+    const res = await previewModifyOrder({ orderNo: String(orderForm.orderNo || ''), quantity: Number(orderForm.quantity), price: Number(orderForm.price) })
+    setOrderResult(res)
+  }
+
+  const handleCancelPreview = async () => {
+    const res = await previewCancelOrder({ orderNo: String(orderForm.orderNo || '') })
+    setOrderResult(res)
+  }
+
+  const handleModifySubmit = async () => {
+    const res = await submitModifyOrder({ orderNo: String(orderForm.orderNo || ''), quantity: Number(orderForm.quantity), price: Number(orderForm.price) })
+    setOrderResult(res)
+  }
+
+  const handleCancelSubmit = async () => {
+    const res = await submitCancelOrder({ orderNo: String(orderForm.orderNo || '') })
+    setOrderResult(res)
+  }
 
   return (
     <div className="app-shell">
@@ -83,7 +136,7 @@ export default function App() {
         <section className="stats-grid">
           <InfoCard title="총 평가" value={summary ? `₩${summary.totalValue.toLocaleString()}` : '불러오는 중'} note={summary ? `오늘 ${summary.totalReturnPct.toFixed(2)}%` : '잠시만'} tone="red" />
           <InfoCard title="보유 종목" value={summary ? `${summary.holdingsCount}개` : '-'} note="현재 보유 기준" tone="green" />
-          <InfoCard title="외인 순매수" value={firstHolding ? '12,540' : '-'} note={firstHolding ? '약 9.5천만원' : '연동 대기'} tone="blue" />
+          <InfoCard title="외인 순매수" value={investor ? (investor.realtimeForeignQty ?? investor.foreignQty).toLocaleString() : '-'} note={investor ? `전일 ${investor.prevForeignQty?.toLocaleString?.() ?? 0}` : '연동 대기'} tone="blue" />
           <InfoCard title="알림" value="11개" note="텔레그램 연결" tone="green" />
         </section>
 
@@ -104,12 +157,12 @@ export default function App() {
                 <span>60일선 7,780</span>
                 <span>VWAP</span>
               </div>
-              <div className="chart-visual" />
+              <ChartPanel data={dashboard?.chart} />
               <div className="chart-bottom-row">
-                <span>코스피 +1.59%</span>
-                <span>코스닥 +3.40%</span>
-                <span>환율 +0.47%</span>
-                <span>프로그램 +12.3B</span>
+                <span>{market ? `코스피 ${market.kospi.changePct >= 0 ? '+' : ''}${market.kospi.changePct.toFixed(2)}%` : '코스피'}</span>
+                <span>{market ? `코스닥 ${market.kosdaq.changePct >= 0 ? '+' : ''}${market.kosdaq.changePct.toFixed(2)}%` : '코스닥'}</span>
+                <span>{market?.usdkrw ? `환율 ${market.usdkrw.changePct >= 0 ? '+' : ''}${market.usdkrw.changePct.toFixed(2)}%` : '환율 준비중'}</span>
+                <span>{investor ? `기관 ${investor.orgQty.toLocaleString()} / P ${(investor.programQty ?? 0).toLocaleString()}` : '수급 준비중'}</span>
               </div>
             </div>
           </div>
@@ -120,20 +173,62 @@ export default function App() {
               <div className="sub-pill">실시간</div>
             </div>
 
+            <div className="info-item" style={{marginBottom:'12px'}}>
+              <span>종목 선택</span>
+              <select value={selectedSymbol} onChange={(e) => setSelectedSymbol(e.target.value)}>
+                {holdings.map((h:any) => <option key={h.code} value={h.code}>{h.name} ({h.code})</option>)}
+              </select>
+            </div>
+
             <div className="info-grid">
               <div className="info-item"><span>수량</span><strong>{firstHolding ? `${firstHolding.quantity}주` : '-'}</strong></div>
               <div className="info-item"><span>평단</span><strong>{firstHolding ? firstHolding.avgPrice.toLocaleString() : '-'}</strong></div>
               <div className="info-item"><span>현재가</span><strong className="red">{firstHolding ? firstHolding.currentPrice.toLocaleString() : '-'}</strong></div>
               <div className="info-item"><span>손익</span><strong className="red">{firstHolding ? `${firstHolding.pnl.toLocaleString()}원` : '-'}</strong></div>
-              <div className="info-item"><span>외인</span><strong className="blue">+12,540 · 9.5천만</strong></div>
-              <div className="info-item"><span>기관</span><strong className="green">+3,210 · 2.4천만</strong></div>
+              <div className="info-item"><span>외인</span><strong className="blue">{investor ? `${investor.foreignQty.toLocaleString()} · 전일 ${investor.prevForeignQty?.toLocaleString?.() ?? 0}` : '-'}</strong></div>
+              <div className="info-item"><span>기관/프로그램</span><strong className="green">{investor ? `${investor.orgQty.toLocaleString()} · P ${(investor.programQty ?? 0).toLocaleString()}` : '-'}</strong></div>
             </div>
 
-            <div className="button-row">
-              <button className="primary-btn">매수</button>
-              <button className="secondary-btn">매도</button>
-              <button className="secondary-btn">정정</button>
+            <div className="info-grid" style={{marginTop:'14px'}}>
+              <div className="info-item">
+                <span>구분</span>
+                <select value={orderForm.side} onChange={(e) => setOrderForm((prev:any) => ({ ...prev, side: e.target.value }))}>
+                  <option value="BUY">매수</option>
+                  <option value="SELL">매도</option>
+                </select>
+              </div>
+              <div className="info-item">
+                <span>수량</span>
+                <input value={orderForm.quantity} type="number" min="1" onChange={(e) => setOrderForm((prev:any) => ({ ...prev, quantity: e.target.value }))} />
+              </div>
+              <div className="info-item" style={{gridColumn:'1 / span 2'}}>
+                <span>가격</span>
+                <input value={orderForm.price} type="number" min="1" onChange={(e) => setOrderForm((prev:any) => ({ ...prev, price: e.target.value }))} />
+              </div>
+              <div className="info-item" style={{gridColumn:'1 / span 2'}}>
+                <span>주문번호(정정/취소용)</span>
+                <input value={orderForm.orderNo} type="text" onChange={(e) => setOrderForm((prev:any) => ({ ...prev, orderNo: e.target.value }))} />
+              </div>
             </div>
+            <div className="button-row">
+              <button className="primary-btn" onClick={handlePreview}>미리보기</button>
+              <button className="secondary-btn" onClick={handleSubmit}>주문 보내기</button>
+              <button className="secondary-btn" onClick={() => setOrderResult(null)}>지우기</button>
+            </div>
+            <div className="button-row">
+              <button className="secondary-btn" onClick={handleModifyPreview}>정정 미리보기</button>
+              <button className="secondary-btn" onClick={handleCancelPreview}>취소 미리보기</button>
+              <button className="secondary-btn" onClick={handleModifySubmit}>정정 보내기</button>
+            </div>
+            <div className="button-row">
+              <button className="secondary-btn" onClick={handleCancelSubmit}>취소 보내기</button>
+              <button className="secondary-btn" onClick={() => setOrderResult(null)}>응답 지우기</button>
+              <button className="secondary-btn">대기</button>
+            </div>
+            <div className="brief-action" style={{marginTop:'12px'}}>
+              {orderPreview?.available ? `${orderPreview.name} · 현재가 ${orderPreview.currentPrice?.toLocaleString()} · 주문 연결 준비` : (orderPreview?.reason || '주문 준비중')}
+            </div>
+            {orderResult ? <div className="brief-action" style={{marginTop:'8px', color: orderResult?.status === 'error' ? '#ef476f' : '#4f7bff'}}>응답: {orderResult?.message || orderResult?.error || orderResult?.summary || JSON.stringify(orderResult).slice(0,160)}</div> : null}
           </div>
 
           <div className="card briefing-card">
@@ -144,11 +239,11 @@ export default function App() {
 
             <div className="brief-item">
               <div className="brief-top">
-                <strong>OCI홀딩스</strong>
+                <strong>{aiSummary?.title || 'AI 요약 준비중'}</strong>
                 <span className="tag green">+2.44%</span>
               </div>
-              <p>뉴스 2건, 외인·기관 유입, 거래량 증가</p>
-              <div className="brief-action">돌파 안착 확인</div>
+              <p>{aiSummary?.body || '실데이터 요약 준비중'}</p>
+              <div className="brief-action">{aiSummary?.action || '조건 확인 중'}</div>
             </div>
 
             <div className="brief-item soft">
@@ -173,6 +268,16 @@ export default function App() {
         </div>
 
         <div className="side-card">
+          <div className="side-title">관심 종목</div>
+          <div className="news-list">{watchlist.length ? watchlist.slice(0,4).map((item:any, idx:number) => <div key={idx} className="news-item"><span className="chip">관심</span><span>{item.name}</span></div>) : <div className="news-item"><span className="chip">관심</span><span>관심 종목 없음</span></div>}</div>
+        </div>
+
+        <div className="side-card">
+          <div className="side-title">신규 발굴</div>
+          <div className="news-list">{discovery.length ? discovery.slice(0,4).map((item:any, idx:number) => <div key={idx} className="news-item"><span className="chip">{item.score}점</span><span>{item.name} {item.pct >= 0 ? '+' : ''}{item.pct.toFixed(2)}%</span></div>) : <div className="news-item"><span className="chip">발굴</span><span>후보 계산중</span></div>}</div>
+        </div>
+
+        <div className="side-card">
           <div className="side-title">알림</div>
           <div className="side-list">
             <div className="side-row"><span className="dot green" />우리기술 78점</div>
@@ -183,11 +288,12 @@ export default function App() {
 
         <div className="side-card">
           <div className="side-title">뉴스</div>
-          <div className="news-list">
-            <div className="news-item"><span className="chip">원전</span><span>미국 원전 투자 확대</span></div>
-            <div className="news-item"><span className="chip">반도체</span><span>공급망 리포트 발표</span></div>
-            <div className="news-item"><span className="chip">태양광</span><span>비중국 프리미엄 기사</span></div>
-          </div>
+          <div className="news-list">{news.length ? news.slice(0,3).map((item:any, idx:number) => <div key={idx} className="news-item"><span className="chip">뉴스</span><span>{item.title}</span></div>) : <div className="news-item"><span className="chip">뉴스</span><span>관련 기사 불러오는 중</span></div>}</div>
+        </div>
+
+        <div className="side-card">
+          <div className="side-title">공시</div>
+          <div className="news-list">{disclosures.length ? disclosures.slice(0,2).map((item:any, idx:number) => <div key={idx} className="news-item"><span className="chip">공시</span><span>{item.title}</span></div>) : <div className="news-item"><span className="chip">공시</span><span>공시 데이터 준비중</span></div>}</div>
         </div>
       </aside>
     </div>

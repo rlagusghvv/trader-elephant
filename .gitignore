@@ -7,3 +7,7 @@ out
 *.sqlite
 *.db
 coverage
+.npm-cache/
+*.log
+kis-*.mjs
+related_check.mjs

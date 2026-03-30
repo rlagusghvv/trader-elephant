@@ -133,9 +133,8 @@ body { color: #15233a; }
 .chart-bottom-row { bottom: 18px; }
 .chart-top-row span,
 .chart-bottom-row span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.chart-visual {
+.real-chart {
   position: absolute; left: 22px; right: 22px; top: 66px; bottom: 64px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 320'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='0' y1='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%234f7bff' stop-opacity='0.20'/%3E%3Cstop offset='100%25' stop-color='%234f7bff' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 240 C70 220,120 90,200 140 S340 290,430 210 S580 70,660 120 S780 245,860 200 S940 90,1000 130 L1000 320 L0 320 Z' fill='url(%23g)'/%3E%3Cpath d='M0 240 C70 220,120 90,200 140 S340 290,430 210 S580 70,660 120 S780 245,860 200 S940 90,1000 130' fill='none' stroke='%234f7bff' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E") center/cover no-repeat;
 }
 
 .info-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
@@ -196,4 +195,16 @@ body { color: #15233a; }
 @media (max-width: 1500px) {
   .app-shell { grid-template-columns: 220px minmax(0, 1fr) 272px; }
   .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+select,
+input {
+  width: 100%;
+  min-height: 42px;
+  border-radius: 12px;
+  border: 1px solid #d9e3f3;
+  background: #ffffff;
+  padding: 0 12px;
+  font-size: 14px;
+  color: #22324d;
 }

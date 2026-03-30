@@ -21,3 +21,14 @@ export type DashboardPayload = {
   marketStatus: 'live' | 'closed'
   signalLabel: string
 }
+
+export type DiscoveryItem = {
+  code: string
+  name: string
+  price: number
+  pct: number
+  vol: number
+  foreignQty: number
+  programQty: number
+  score: number
+}
