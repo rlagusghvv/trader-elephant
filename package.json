@@ -10,20 +10,51 @@
     "dev:electron": "wait-on http://127.0.0.1:5173 http://127.0.0.1:4181/health && electron .",
     "dev": "concurrently -k \"npm run dev:engine\" \"npm run dev:web\" \"npm run dev:electron\"",
     "build": "npm --prefix ui run build",
-    "lint": "npm --prefix ui run lint"
+    "lint": "npm --prefix ui run lint",
+    "build:ui": "npm --prefix ui run build",
+    "build:engine": "npx tsc src/engine-server.ts --outDir dist-server --module commonjs --target es2020 --esModuleInterop --skipLibCheck",
+    "pack:mac": "npm run build:ui && npm run build:engine && electron-builder --mac dmg zip"
   },
   "dependencies": {
+    "adm-zip": "^0.5.16",
     "cors": "^2.8.5",
     "dotenv": "^17.2.2",
     "express": "^5.1.0",
     "lightweight-charts": "^5.1.0",
-    "rss-parser": "^3.13.0",
-    "adm-zip": "^0.5.16"
+    "rss-parser": "^3.13.0"
   },
   "devDependencies": {
+    "@tauri-apps/cli": "^2.10.1",
     "concurrently": "^9.2.1",
-    "electron": "^37.4.0",
+    "electron": "^30.5.1",
+    "electron-builder": "^26.0.12",
     "tsx": "^4.21.0",
+    "typescript": "^5.9.3",
     "wait-on": "^8.0.4"
+  },
+  "build": {
+    "appId": "com.splui.traderelephant",
+    "productName": "투자코끼리",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "electron-main.cjs",
+      "dist-server/**/*",
+      "src/**/*",
+      "ui/dist/**/*",
+      "node_modules/**/*",
+      "package.json"
+    ],
+    "extraMetadata": {
+      "main": "electron-main.cjs"
+    },
+    "mac": {
+      "category": "public.app-category.finance",
+      "target": [
+        "dmg",
+        "zip"
+      ]
+    }
   }
 }

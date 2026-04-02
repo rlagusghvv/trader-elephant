@@ -11,3 +11,9 @@ coverage
 *.log
 kis-*.mjs
 related_check.mjs
+
+.npm-cache/
+release/
+dist-server/
+scratch-min/
+installer-tools/

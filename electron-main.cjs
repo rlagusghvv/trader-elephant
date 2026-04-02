@@ -1,30 +1,68 @@
-const { app, BrowserWindow } = require('electron');
-const path = require('path');
+const { app, BrowserWindow, dialog } = require('electron')
+const path = require('path')
+const { spawn } = require('child_process')
+const fs = require('fs')
+const http = require('http')
 
-function createWindow() {
-  const win = new BrowserWindow({
-    width: 1600,
-    height: 1000,
-    minWidth: 1280,
-    minHeight: 820,
-    backgroundColor: '#0b1220',
-    title: '투자코끼리',
-    webPreferences: {
-      contextIsolation: true,
-      nodeIntegration: false,
-    },
-  });
+let engineProc = null
+const port = process.env.ENGINE_PORT || '4981'
+const userDataDir = app.getPath('userData')
+const logPath = path.join(userDataDir, 'engine.log')
 
-  win.loadURL('http://127.0.0.1:5173');
+function waitForServer(url, tries = 90) {
+  return new Promise((resolve, reject) => {
+    const tryOnce = (left) => {
+      http.get(url, (res) => {
+        res.resume()
+        resolve(true)
+      }).on('error', () => {
+        if (left <= 0) return reject(new Error('engine wait timeout'))
+        setTimeout(() => tryOnce(left - 1), 1000)
+      })
+    }
+    tryOnce(tries)
+  })
 }
 
-app.whenReady().then(() => {
-  createWindow();
-  app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow();
-  });
-});
+async function startEngine() {
+  const entryJs = path.join(__dirname, 'dist-server', 'engine-server.js')
+  const out = fs.openSync(logPath, 'a')
+  engineProc = spawn(process.execPath, [entryJs], {
+    env: { ...process.env, ENGINE_PORT: port },
+    stdio: ['ignore', out, out],
+  })
+  engineProc.on('exit', (code) => {
+    fs.appendFileSync(logPath, `\n[engine exit] ${code}\n`)
+  })
+  await waitForServer(`http://127.0.0.1:${port}/health`)
+}
 
+async function createWindow() {
+  try {
+    await startEngine()
+    const win = new BrowserWindow({
+      width: 1600,
+      height: 1000,
+      minWidth: 1280,
+      minHeight: 820,
+      backgroundColor: '#0b1220',
+      title: '투자코끼리',
+      webPreferences: {
+        contextIsolation: true,
+        nodeIntegration: false,
+        sandbox: false,
+      },
+    })
+    const indexPath = path.join(__dirname, 'ui', 'dist', 'index.html')
+    await win.loadFile(indexPath)
+  } catch (error) {
+    dialog.showErrorBox('투자코끼리 시작 실패', `${error}\n\n로그: ${logPath}`)
+    app.quit()
+  }
+}
+
+app.whenReady().then(createWindow)
 app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') app.quit();
-});
+  if (engineProc) engineProc.kill('SIGTERM')
+  if (process.platform !== 'darwin') app.quit()
+})
