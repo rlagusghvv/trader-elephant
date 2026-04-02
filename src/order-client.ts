@@ -34,11 +34,11 @@ async function kisPost(path: string, body: any, tr_id: string) {
   return data
 }
 
-export async function getOrderPreview() {
-  const dashboard: any = await getDashboardData()
-  const first = dashboard?.holdings?.[0]
-  if (!first) return { available: false, reason: '보유 종목 없음' }
-  return { available: true, symbol: first.code, name: first.name, quantity: first.quantity, currentPrice: first.currentPrice, buyPreset: first.currentPrice, sellPreset: first.currentPrice, status: '주문 연결 준비' }
+export async function getOrderPreview(symbol?: string) {
+  const dashboard: any = await getDashboardData(symbol)
+  const target = (dashboard?.holdings || []).find((item: any) => item.code === symbol) || dashboard?.holdings?.[0]
+  if (!target) return { available: false, reason: '보유 종목 없음' }
+  return { available: true, symbol: target.code, name: target.name, quantity: target.quantity, currentPrice: target.currentPrice, buyPreset: target.currentPrice, sellPreset: target.currentPrice, status: '주문 연결 준비' }
 }
 
 export async function createOrderPreview(input: any) {

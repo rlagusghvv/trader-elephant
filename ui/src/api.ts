@@ -16,6 +16,7 @@ export type DashboardResponse = {
       kosdaq: { name: string; value: number; changePct: number }
       usdkrw?: { name: string; value: number; changePct: number }
     }
+    selectedSymbol?: string
     investor?: {
       foreignQty: number
       foreignAmt: number
@@ -38,8 +39,9 @@ export type DashboardResponse = {
   }
 }
 
-export async function fetchDashboard() {
-  const res = await fetch(`${BASE}/api/dashboard`)
+export async function fetchDashboard(symbol?: string) {
+  const query = symbol ? `?symbol=${encodeURIComponent(symbol)}` : ''
+  const res = await fetch(`${BASE}/api/dashboard${query}`)
   if (!res.ok) throw new Error('dashboard fetch failed')
   return (await res.json()) as DashboardResponse
 }

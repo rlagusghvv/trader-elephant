@@ -38,17 +38,23 @@ export default function App() {
   const [orderForm, setOrderForm] = useState<any>({ side: 'BUY', quantity: 1, price: 0, orderNo: '' })
 
   useEffect(() => {
-    fetchDashboard().then((res) => {
-      if (res.ok) setDashboard(res.data)
-    }).catch(() => {})
-    fetchOrderPreview().then((res) => {
+    fetchDashboard(selectedSymbol || undefined).then((res) => {
       if (res.ok) {
-        setOrderPreview(res.data)
-        setSelectedSymbol(res.data?.symbol || '')
-        setOrderForm((prev:any) => ({ ...prev, price: res.data?.currentPrice || 0 }))
+        setDashboard(res.data)
+        const nextSymbol = selectedSymbol || res.data?.selectedSymbol || res.data?.holdings?.[0]?.code || ''
+        if (nextSymbol !== selectedSymbol) setSelectedSymbol(nextSymbol)
       }
     }).catch(() => {})
-  }, [])
+  }, [selectedSymbol])
+
+  useEffect(() => {
+    fetchOrderPreview(selectedSymbol || undefined).then((res) => {
+      if (res.ok) {
+        setOrderPreview(res.data)
+        setOrderForm((prev:any) => ({ ...prev, price: res.data?.currentPrice || prev.price || 0 }))
+      }
+    }).catch(() => {})
+  }, [selectedSymbol])
 
   const summary = dashboard?.summary
   const holdings = dashboard?.holdings || []
@@ -63,13 +69,19 @@ export default function App() {
   const discovery = dashboard?.discovery || []
 
   const handlePreview = async () => {
-    if (!orderPreview?.symbol || !orderForm.price || !orderForm.quantity) return
+    if (!orderPreview?.symbol || Number(orderForm.price) <= 0 || Number(orderForm.quantity) <= 0) {
+      setOrderResult({ status: 'error', message: '수량/가격을 확인해줘' })
+      return
+    }
     const res = await createOrderPreview({ side: orderForm.side, symbol: orderPreview.symbol, quantity: Number(orderForm.quantity), price: Number(orderForm.price) })
     setOrderResult(res)
   }
 
   const handleSubmit = async () => {
-    if (!orderPreview?.symbol || !orderForm.price || !orderForm.quantity) return
+    if (!orderPreview?.symbol || Number(orderForm.price) <= 0 || Number(orderForm.quantity) <= 0) {
+      setOrderResult({ status: 'error', message: '수량/가격을 확인해줘' })
+      return
+    }
     const res = await submitOrder({ side: orderForm.side, symbol: orderPreview.symbol, quantity: Number(orderForm.quantity), price: Number(orderForm.price) })
     setOrderResult(res)
   }
@@ -226,7 +238,7 @@ export default function App() {
               <button className="secondary-btn">대기</button>
             </div>
             <div className="brief-action" style={{marginTop:'12px'}}>
-              {orderPreview?.available ? `${orderPreview.name} · 현재가 ${orderPreview.currentPrice?.toLocaleString()} · 주문 연결 준비` : (orderPreview?.reason || '주문 준비중')}
+              {orderPreview?.available ? `${orderPreview.name} · 현재가 ${orderPreview.currentPrice?.toLocaleString()} · ${orderPreview.status || '주문 연결 준비'}` : (orderPreview?.reason || '주문 준비중')}
             </div>
             {orderResult ? <div className="brief-action" style={{marginTop:'8px', color: orderResult?.status === 'error' ? '#ef476f' : '#4f7bff'}}>응답: {orderResult?.message || orderResult?.error || orderResult?.summary || JSON.stringify(orderResult).slice(0,160)}</div> : null}
           </div>

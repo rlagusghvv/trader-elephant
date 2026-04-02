@@ -206,21 +206,30 @@ function makeAiSummary(first: HoldingItem | undefined, investor: any) {
   }
 }
 
-export async function getDashboardData(): Promise<DashboardPayload & any> {
+function inferMarketStatus() {
+  const now = new Date()
+  const day = now.getDay()
+  const hhmm = now.getHours() * 100 + now.getMinutes()
+  const isWeekday = day >= 1 && day <= 5
+  return isWeekday && hhmm >= 900 && hhmm < 1530 ? 'live' : 'closed'
+}
+
+export async function getDashboardData(selectedSymbol?: string): Promise<DashboardPayload & any> {
   const now = Date.now()
-  if (cachedDashboard && now - cachedDashboard.ts < 4000) return cachedDashboard.value
+  const cacheKey = selectedSymbol || '__default__'
+  if (cachedDashboard && cachedDashboard.ts && (cachedDashboard as any).key === cacheKey && now - cachedDashboard.ts < 4000) return cachedDashboard.value
 
   if (useMock()) return getMockDashboard() as any
 
   const holdings = await fetchBalance()
   const market = await fetchMarketFallback()
-  const first = holdings[0]
-  const [investor, chart, realtime, news, disclosures, discovery] = first ? await Promise.all([
-    fetchInvestorTrend(first.code, first.currentPrice).catch(() => ({ foreignQty: 0, foreignAmt: 0, prevForeignQty: 0, prevForeignAmt: 0, orgQty: 0, orgAmt: 0, prevOrgQty: 0, prevOrgAmt: 0 })),
-    fetchDailyChart(first.code).catch(() => []),
-    fetchRealtimePrice(first.code).catch(() => ({ foreignQty: 0, programQty: 0 })),
-    fetchNewsFallback(first.name).catch(() => []),
-    fetchDisclosureFallback(first.name).catch(() => []),
+  const selected = holdings.find((item) => item.code === selectedSymbol) || holdings[0]
+  const [investor, chart, realtime, news, disclosures, discovery] = selected ? await Promise.all([
+    fetchInvestorTrend(selected.code, selected.currentPrice).catch(() => ({ foreignQty: 0, foreignAmt: 0, prevForeignQty: 0, prevForeignAmt: 0, orgQty: 0, orgAmt: 0, prevOrgQty: 0, prevOrgAmt: 0 })),
+    fetchDailyChart(selected.code).catch(() => []),
+    fetchRealtimePrice(selected.code).catch(() => ({ foreignQty: 0, programQty: 0 })),
+    fetchNewsFallback(selected.name).catch(() => []),
+    fetchDisclosureFallback(selected.name).catch(() => []),
     getDiscoveryCandidates().catch(() => []),
   ]) : [{ foreignQty: 0, foreignAmt: 0, prevForeignQty: 0, prevForeignAmt: 0, orgQty: 0, orgAmt: 0, prevOrgQty: 0, prevOrgAmt: 0 }, [], { foreignQty: 0, programQty: 0 }, [], [], []]
 
@@ -228,10 +237,12 @@ export async function getDashboardData(): Promise<DashboardPayload & any> {
   const totalPnL = holdings.reduce((sum, h) => sum + h.pnl, 0)
   const base = totalValue - totalPnL
   const totalReturnPct = base > 0 ? (totalPnL / base) * 100 : 0
+  const marketStatus = inferMarketStatus()
 
   const payload: DashboardPayload & any = {
-    marketStatus: 'live',
-    signalLabel: '실데이터',
+    marketStatus,
+    signalLabel: marketStatus === 'live' ? '실데이터' : '장후 정리',
+    selectedSymbol: selected?.code || '',
     summary: {
       totalValue,
       totalPnL,
@@ -244,11 +255,11 @@ export async function getDashboardData(): Promise<DashboardPayload & any> {
     chart,
     news,
     disclosures,
-    aiSummary: makeAiSummary(first, investor),
+    aiSummary: makeAiSummary(selected, investor),
     watchlist: getDefaultWatchlist(),
     discovery,
   }
 
-  cachedDashboard = { value: payload, ts: now }
+  cachedDashboard = { value: payload, ts: now, key: cacheKey } as any
   return payload
 }

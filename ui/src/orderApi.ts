@@ -15,8 +15,9 @@ export type OrderPreviewResponse = {
   }
 }
 
-export async function fetchOrderPreview() {
-  const res = await fetch(`${BASE}/api/order-preview`)
+export async function fetchOrderPreview(symbol?: string) {
+  const query = symbol ? `?symbol=${encodeURIComponent(symbol)}` : ''
+  const res = await fetch(`${BASE}/api/order-preview${query}`)
   if (!res.ok) throw new Error('order preview fetch failed')
   return (await res.json()) as OrderPreviewResponse
 }

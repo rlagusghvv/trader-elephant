@@ -14,18 +14,20 @@ app.get('/health', (_req, res) => {
   res.json({ ok: true, service: 'trader-elephant-engine', port })
 })
 
-app.get('/api/dashboard', async (_req, res) => {
+app.get('/api/dashboard', async (req, res) => {
   try {
-    const data = await getDashboardData()
+    const symbol = typeof req.query.symbol === 'string' ? req.query.symbol : undefined
+    const data = await getDashboardData(symbol)
     res.json({ ok: true, data })
   } catch (error) {
     res.status(500).json({ ok: false, error: String(error) })
   }
 })
 
-app.get('/api/order-preview', async (_req, res) => {
+app.get('/api/order-preview', async (req, res) => {
   try {
-    const data = await getOrderPreview()
+    const symbol = typeof req.query.symbol === 'string' ? req.query.symbol : undefined
+    const data = await getOrderPreview(symbol)
     res.json({ ok: true, data })
   } catch (error) {
     res.status(500).json({ ok: false, error: String(error) })
