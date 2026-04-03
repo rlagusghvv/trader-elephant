@@ -13,7 +13,7 @@
     "lint": "npm --prefix ui run lint",
     "build:ui": "npm --prefix ui run build",
     "build:engine": "npx tsc src/engine-server.ts --outDir dist-server --module commonjs --target es2020 --esModuleInterop --skipLibCheck",
-    "pack:mac": "npm run build:ui && npm run build:engine && electron-builder --mac dmg zip"
+    "pack:mac": "npm run build:ui && npm run build:engine && CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --mac dmg zip"
   },
   "dependencies": {
     "adm-zip": "^0.5.16",
@@ -26,7 +26,7 @@
   "devDependencies": {
     "@tauri-apps/cli": "^2.10.1",
     "concurrently": "^9.2.1",
-    "electron": "^30.5.1",
+    "electron": "^28.3.3",
     "electron-builder": "^26.0.12",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3",
@@ -34,10 +34,12 @@
   },
   "build": {
     "appId": "com.splui.traderelephant",
-    "productName": "투자코끼리",
+    "productName": "TraderElephant",
+    "artifactName": "투자코끼리-${version}-${arch}.${ext}",
     "directories": {
       "output": "release"
     },
+    "asar": false,
     "files": [
       "electron-main.cjs",
       "dist-server/**/*",

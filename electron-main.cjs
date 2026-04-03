@@ -1,4 +1,5 @@
 const { app, BrowserWindow, dialog } = require('electron')
+app.setName('투자코끼리')
 const path = require('path')
 const { spawn } = require('child_process')
 const fs = require('fs')
@@ -28,7 +29,7 @@ async function startEngine() {
   const entryJs = path.join(__dirname, 'dist-server', 'engine-server.js')
   const out = fs.openSync(logPath, 'a')
   engineProc = spawn(process.execPath, [entryJs], {
-    env: { ...process.env, ENGINE_PORT: port },
+    env: { ...process.env, ENGINE_PORT: port, ELECTRON_RUN_AS_NODE: '1' },
     stdio: ['ignore', out, out],
   })
   engineProc.on('exit', (code) => {
@@ -39,6 +40,7 @@ async function startEngine() {
 
 async function createWindow() {
   try {
+    fs.appendFileSync(logPath, `\n[app start] packaged=${app.isPackaged} cwd=${process.cwd()} execPath=${process.execPath} dirname=${__dirname}\n`)
     await startEngine()
     const win = new BrowserWindow({
       width: 1600,
@@ -54,8 +56,10 @@ async function createWindow() {
       },
     })
     const indexPath = path.join(__dirname, 'ui', 'dist', 'index.html')
+    fs.appendFileSync(logPath, `[load] ${indexPath}\n`)
     await win.loadFile(indexPath)
   } catch (error) {
+    fs.appendFileSync(logPath, `[fatal] ${String(error)}\n`)
     dialog.showErrorBox('투자코끼리 시작 실패', `${error}\n\n로그: ${logPath}`)
     app.quit()
   }
