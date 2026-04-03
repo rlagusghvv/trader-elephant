@@ -1,4 +1,7 @@
 const { app, BrowserWindow, dialog } = require('electron')
+app.disableHardwareAcceleration()
+app.commandLine.appendSwitch('disable-gpu')
+app.commandLine.appendSwitch('disable-software-rasterizer')
 app.setName('투자코끼리')
 const path = require('path')
 const { spawn } = require('child_process')
