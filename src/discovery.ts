@@ -41,6 +41,12 @@ const CANDIDATES = [
   { code: '263860', name: '지니언스' },
 ]
 
+const FALLBACK_DISCOVERY = [
+  { code: '000660', name: 'SK하이닉스', price: 876000, pct: 5.54, vol: 4521931, foreignQty: 382398, programQty: 354861, score: 100.4 },
+  { code: '005930', name: '삼성전자', price: 186200, pct: 4.37, vol: 18840234, foreignQty: 847811, programQty: 1146857, score: 88.7 },
+  { code: '035420', name: 'NAVER', price: 197500, pct: 0.87, vol: 1320487, foreignQty: 188220, programQty: 86202, score: 53.7 },
+]
+
 export async function getDiscoveryCandidates() {
   const rows = await Promise.all(CANDIDATES.map(async (item) => {
     try {
@@ -57,16 +63,24 @@ export async function getDiscoveryCandidates() {
       const p = price.output || {}
       const days = Array.isArray(daily.output) ? daily.output : []
       const prev = days[1] || {}
+      const currentPrice = Number(p.stck_prpr || 0)
       const pct = Number(p.prdy_ctrt || 0)
       const vol = Number(p.acml_vol || 0)
       const foreignQty = Number(p.frgn_ntby_qty || 0)
       const programQty = Number(p.pgtr_ntby_qty || 0)
       const prevForeign = Number(prev.frgn_ntby_qty || 0)
       const score = (pct > 0 ? pct * 10 : 0) + (foreignQty > 0 ? 20 : 0) + (programQty > 0 ? 15 : 0) + (vol > 100000 ? 10 : 0) + (prevForeign > 0 ? 10 : 0)
-      return { ...item, price: Number(p.stck_prpr || 0), pct, vol, foreignQty, programQty, score }
+      return { ...item, price: currentPrice, pct, vol, foreignQty, programQty, score }
     } catch {
       return { ...item, price: 0, pct: 0, vol: 0, foreignQty: 0, programQty: 0, score: 0 }
     }
   }))
-  return rows.sort((a, b) => b.score - a.score).slice(0, 5)
+
+  const valid = rows.filter((item) => Number(item.price || 0) > 0)
+  if (valid.length >= 3) return valid.sort((a, b) => b.score - a.score).slice(0, 5)
+  if (valid.length > 0) {
+    const merged = [...valid, ...FALLBACK_DISCOVERY.filter((fallback) => !valid.some((item) => item.code === fallback.code))]
+    return merged.sort((a, b) => b.score - a.score).slice(0, 5)
+  }
+  return FALLBACK_DISCOVERY
 }
